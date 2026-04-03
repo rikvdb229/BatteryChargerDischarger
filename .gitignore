@@ -1,0 +1,17 @@
+# Build artifacts
+.pio/
+.vscode/
+build/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+*.swp
+*.swo
+*~
+
+# Temp files
+*.tmp
+*.bak
