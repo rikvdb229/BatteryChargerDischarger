@@ -76,23 +76,23 @@
 | U1 | TPS54360DDAR | **C44377** | 3.5-60V input, 3A, SOIC-8-EP. |
 | D1 | B560C-13-F | **C85100** | **60V/5A** catch diode. Per datasheet recommendation. NOT SS34 (40V)! |
 | L1 | Inductor | **per datasheet** | Value from datasheet Section 9.2.4. |
-| C_BOOT | 0.1uF ceramic | **C14663** | Bootstrap cap. Between BOOT pin and SW pin. |
-| C_IN | Input caps ×2 | **per datasheet** | Place close to VIN pin. |
-| C_OUT | Output caps ×2 | **per datasheet** | Place close to +5V output. |
-| R_EN_TOP | UVLO upper resistor | **per datasheet** | From +36V to EN pin. Sets turn-on voltage. |
-| R_EN_BOT | UVLO lower resistor | **per datasheet** | From EN pin to GND. **Must be ~100kΩ range, NOT 100Ω!** |
-| R_RT | RT/CLK timing resistor | **per datasheet** | From RT/CLK pin to GND. Sets switching frequency. |
-| R_FB_TOP | FB divider top | **per datasheet** | From +5V output to FB pin. |
-| R_FB_BOT | FB divider bottom | **per datasheet** | From FB pin to GND. Together with R_FB_TOP sets output voltage. |
-| R_COMP, C_COMP, C_HF | Compensation network | **per datasheet** | Section 9.2.7. Connected to COMP pin. **Don't skip this!** |
+| C3 | 0.1uF ceramic | **C14663** | Bootstrap cap. Between BOOT pin and SW pin. |
+| C4, C5 | Input caps ×2 | **per datasheet** | Place close to VIN pin. |
+| C6, C7 | Output caps ×2 | **per datasheet** | Place close to +5V output. |
+| R1 | UVLO upper resistor | **per datasheet** | From +36V to EN pin. Sets turn-on voltage. |
+| R2 | UVLO lower resistor | **per datasheet** | From EN pin to GND. **Must be ~100kΩ range, NOT 100Ω!** |
+| R3 | RT/CLK timing resistor | **per datasheet** | From RT/CLK pin to GND. Sets switching frequency. |
+| R4 | FB divider top | **per datasheet** | From +5V output to FB_5V pin. |
+| R5 | FB divider bottom | **per datasheet** | From FB_5V pin to GND. Together with R4 sets output voltage. |
+| R6, C8, C9 | Compensation network | **per datasheet** | Section 9.2.7. Connected to COMP pin. **Don't skip this!** |
 
 ### AP2112K LDO: 5V → 3.3V (U2)
 
 | Ref | Component | LCSC | Notes |
 |-----|-----------|------|-------|
 | U2 | AP2112K-3.3TRG1 | **C51118** | 600mA, low dropout, SOT-23-5. |
-| C_IN_LDO | 1uF ceramic 0603 | **C15849** | Input cap. Place close to VIN pin. |
-| C_OUT_LDO | 1uF ceramic 0603 | **C15849** | Output cap. Place close to VOUT pin. |
+| C10 | 1uF ceramic 0603 | **C15849** | Input cap. Place close to VIN pin. |
+| C11 | 1uF ceramic 0603 | **C15849** | Output cap. Place close to VOUT pin. |
 
 ## Wiring — Step by Step
 
@@ -108,36 +108,36 @@
 
 **Follow the datasheet Figure 25 for the exact wiring. Below is a description of each pin:**
 
-6. **VIN (pin 2)** ← connect to +36V bus. Place the two input caps (C_IN) as close as physically possible to this pin and pin 7 (GND). Short, wide traces.
-7. **BOOT (pin 1)** → connect through C_BOOT (0.1uF ceramic) to **SW (pin 8)**. This is the bootstrap capacitor that provides gate drive voltage for the high-side FET. Keep this trace short.
+6. **VIN (pin 2)** ← connect to +36V bus. Place the two input caps (**C4**, **C5**) as close as physically possible to this pin and pin 7 (GND). Short, wide traces.
+7. **BOOT (pin 1)** → connect through **C3** (0.1uF ceramic) to **SW (pin 8)**. This is the bootstrap capacitor that provides gate drive voltage for the high-side FET. Keep this trace short.
 8. **SW (pin 8)** → this is the switching node. Two connections from this pin:
    - Through **L1** (inductor) to the net **+5V** (the output)
    - To **D1** (B560C) cathode. D1 anode goes to GND. This is the catch/freewheeling diode. Place D1 close to SW pin.
 9. **GND (pin 7) and exposed pad (pin 9)** → connect to **GND**. The exposed pad is the main thermal path — ensure a good solder connection and connect it to the ground plane.
 10. **EN (pin 3)** → connect to the UVLO resistor divider:
-    - R_EN_TOP from **+36V** to EN pin
-    - R_EN_BOT from EN pin to **GND**
+    - **R1** from **+36V** to EN pin
+    - **R2** from EN pin to **GND**
     - This sets the minimum input voltage before the converter starts. With 523kΩ top and 84.5kΩ bottom (from your design), the converter enables at ~7.3V.
-    - **Double-check that R_EN_BOT is in the ~100kΩ range, not 100Ω. 100Ω would prevent the converter from ever turning on.**
-11. **RT/CLK (pin 4)** → connect through R_RT to **GND**. This resistor sets the switching frequency. 162kΩ gives ~600kHz. No other connections to this pin.
-12. **FB (pin 5)** → connect to the feedback resistor divider:
-    - R_FB_TOP from **+5V output** to FB pin
-    - R_FB_BOT from FB pin to **GND**
-    - These set the output voltage: Vout = 0.8V × (1 + R_FB_TOP / R_FB_BOT)
+    - **Double-check that R2 is in the ~100kΩ range, not 100Ω. 100Ω would prevent the converter from ever turning on.**
+11. **RT/CLK (pin 4)** → connect through **R3** to **GND**. This resistor sets the switching frequency. 162kΩ gives ~600kHz. No other connections to this pin.
+12. **FB (pin 5)** → connect to the feedback resistor divider. Label this node **FB_5V**:
+    - **R4** from **+5V output** to FB_5V
+    - **R5** from FB_5V to **GND**
+    - These set the output voltage: Vout = 0.8V × (1 + R4 / R5)
     - With 53.6kΩ / 10.2kΩ: Vout = 0.8 × 6.255 = **5.0V** ✓
 13. **COMP (pin 6)** → connect to the compensation network:
-    - R_COMP from COMP pin, then C_COMP to **GND** (series RC)
-    - Optionally C_HF in parallel with R_COMP (adds a high-frequency pole)
+    - **R6** from COMP pin, then **C8** to **GND** (series RC)
+    - **C9** from COMP pin to FB_5V (adds a high-frequency pole)
     - Values from datasheet Section 9.2.7. **Do not leave this pin floating — the converter will oscillate.**
-14. **Output capacitors** (C_OUT): place across **+5V** to **GND**, close to where L1 connects to the output. These smooth the output voltage.
+14. **Output capacitors** (**C6**, **C7**): place across **+5V** to **GND**, close to where L1 connects to the output. These smooth the output voltage.
 
 ### AP2112K LDO (U2): 5V → 3.3V
 
-15. **VIN (pin 1)** ← connect to **+5V** rail. Place C_IN_LDO (1uF) between this pin and GND, as close as possible.
+15. **VIN (pin 1)** ← connect to **+5V** rail. Place **C10** (1uF) between this pin and GND, as close as possible.
 16. **GND (pin 2)** → connect to **GND**
 17. **EN (pin 3)** ← connect to **+5V** (always enabled — the LDO turns on whenever +5V is present)
 18. **NC (pin 4)** → leave unconnected (no connection)
-19. **VOUT (pin 5)** → connect to net **+3V3**. Place C_OUT_LDO (1uF) between this pin and GND, close to the pin. This is the 3.3V supply for the ESP32 and all logic ICs.
+19. **VOUT (pin 5)** → connect to net **+3V3**. Place **C11** (1uF) between this pin and GND, close to the pin. This is the 3.3V supply for the ESP32 and all logic ICs.
 
 ---
 
@@ -194,14 +194,15 @@
 
 | Value | LCSC | Qty | Used for |
 |-------|------|-----|----------|
-| 10kΩ 0603 | **C25804** | 4 | EN pullup (R5), boot pullup (R6), NTC divider (R9), 36V divider bottom (R12) |
-| 4.7kΩ 0603 | **C23162** | 2 | I2C pullups (R7, R8) — one on SDA, one on SCL |
-| 100Ω 0603 | **C22775** | 2 | ADC series protection resistors (R10, R13) |
-| 200kΩ 0603 | **C17540** | 1 | 36V sense divider top (R11) |
-| 10uF 0603 | **C19702** | 2 | ESP32 power decoupling (C9, C10) |
-| 0.1uF 0603 | **C14663** | 4 | IC bypass caps (C11, C12, C13, C14) — one per IC + spares |
-| 1uF 0603 | **C15849** | 2 | EN reset filter (C15), DAC power bypass (C16) |
-| 1nF 0603 | **C1588** | 2 | ADC input low-pass filters (C17, C18) |
+| 10kΩ 0603 | **C25804** | 4 | EN pullup (R7), boot pullup (R8), NTC divider (R11), 36V divider bottom (R14) |
+| 4.7kΩ 0603 | **C23162** | 2 | I2C pullups (R9, R10) — one on SDA, one on SCL |
+| 100Ω 0603 | **C22775** | 2 | ADC series protection resistors (R12, R15) |
+| 200kΩ 0603 | **C17540** | 1 | 36V sense divider top (R13) |
+| 22uF 0805 | **C45783** | 1 | ESP32 bulk power decoupling (C12) |
+| 0.1uF 0603 | **C14663** | 3 | IC bypass caps (C13, C15, C17) — ESP32, MCP4728, SD card |
+| 10uF 0603 | **C19702** | 1 | MCP4728 bulk decoupling (C16) |
+| 1uF 0603 | **C15849** | 1 | EN reset filter (C14) |
+| 1nF 0603 | **C1588** | 2 | ADC input low-pass filters (C18, C19) |
 
 ## Wiring — Step by Step
 
@@ -209,26 +210,26 @@
 
 1. **3V3 (pin 2)** ← connect to **+3V3** rail (from Sheet 1, U2 output)
 2. **GND (pin 1) and exposed pad** → connect to **GND**. The exposed pad needs a solid GND connection.
-3. Place **C9** (10uF) between +3V3 and GND, close to pin 2. This is bulk decoupling for the ESP32.
-4. Place **C11** (0.1uF) between +3V3 and GND, as close to pin 2 as physically possible. This catches high-frequency noise.
+3. Place **C12** (22uF) between +3V3 and GND, close to pin 2. This is bulk decoupling for the ESP32.
+4. Place **C13** (0.1uF) between +3V3 and GND, as close to pin 2 as physically possible. This catches high-frequency noise.
 
 ### Reset Circuit
 
-5. **EN (pin 3)** → connect to **R5** (10kΩ). Other end of R5 → **+3V3**. This pulls EN high by default (chip enabled).
-6. **EN** → also connect to **C15** (1uF). Other end of C15 → **GND**. This filters noise on the EN pin and provides a slight power-on delay.
+5. **EN (pin 3)** → connect to **R7** (10kΩ). Other end of R7 → **+3V3**. This pulls EN high by default (chip enabled).
+6. **EN** → also connect to **C14** (1uF). Other end of C14 → **GND**. This filters noise on the EN pin and provides a slight power-on delay.
 7. **EN** → also connect to one side of **SW1** (reset button). Other side of SW1 → **GND**. Pressing SW1 pulls EN low, resetting the ESP32.
 
 ### Boot Mode
 
-8. **GPIO0 (pin 27)** → connect to **R6** (10kΩ). Other end of R6 → **+3V3**. Normally pulled high (normal boot).
+8. **GPIO0 (pin 27)** → connect to **R8** (10kΩ). Other end of R8 → **+3V3**. Normally pulled high (normal boot).
 9. **GPIO0** → also connect to one side of **SW2** (boot button). Other side of SW2 → **GND**. Hold SW2 while pressing SW1 (reset) to enter firmware download mode.
 
 ### I2C Bus
 
 The I2C bus connects to two devices: MCP4728 (on this sheet) and INA228 (on Sheet 4).
 
-10. **GPIO8** → label this net **I2C_SDA**. Connect **R7** (4.7kΩ) from I2C_SDA to **+3V3**. This is the SDA pullup resistor.
-11. **GPIO9** → label this net **I2C_SCL**. Connect **R8** (4.7kΩ) from I2C_SCL to **+3V3**. This is the SCL pullup resistor.
+10. **GPIO8** → label this net **I2C_SDA**. Connect **R9** (4.7kΩ) from I2C_SDA to **+3V3**. This is the SDA pullup resistor.
+11. **GPIO9** → label this net **I2C_SCL**. Connect **R10** (4.7kΩ) from I2C_SCL to **+3V3**. This is the SCL pullup resistor.
 
 ### SPI Bus
 
@@ -271,10 +272,10 @@ These signals come from the rotary encoder and emergency stop button on Sheet 5.
 
 This is an NTC thermistor voltage divider. The NTC resistance changes with temperature, shifting the voltage at the divider midpoint.
 
-29. Connect **+3V3** → **R9** (10kΩ fixed resistor) → net **TEMP_NODE**
+29. Connect **+3V3** → **R11** (10kΩ fixed resistor) → net **TEMP_NODE**
 30. Connect **TEMP_NODE** → **RT1** (10kΩ NTC thermistor) → **GND**
-31. Connect **TEMP_NODE** → **R10** (100Ω series resistor) → one side of **C17** (1nF)
-32. Other side of **C17** → **GND**
+31. Connect **TEMP_NODE** → **R12** (100Ω series resistor) → one side of **C18** (1nF)
+32. Other side of **C18** → **GND**
 33. The junction between R10 and C17 connects to **GPIO1** (ADC1_CH0)
 
 *R10 + C17 form a low-pass filter to remove noise before the ADC input. At 25°C, RT1 = 10kΩ and the voltage at TEMP_NODE = 3.3V × 10k/(10k+10k) = 1.65V. As temperature rises, RT1 resistance drops and voltage drops.*
@@ -283,22 +284,22 @@ This is an NTC thermistor voltage divider. The NTC resistance changes with tempe
 
 This resistor divider scales the 36V bus voltage down to a safe level for the ESP32 ADC (max 3.3V).
 
-34. Connect **+36V** → **R11** (200kΩ) → net **DC_SENSE**
-35. Connect **DC_SENSE** → **R12** (10kΩ) → **GND**
-36. Connect **DC_SENSE** → **R13** (100Ω series resistor) → one side of **C18** (1nF)
-37. Other side of **C18** → **GND**
-38. The junction between R13 and C18 connects to **GPIO2** (ADC1_CH1)
+34. Connect **+36V** → **R13** (200kΩ) → net **DC_SENSE**
+35. Connect **DC_SENSE** → **R14** (10kΩ) → **GND**
+36. Connect **DC_SENSE** → **R15** (100Ω series resistor) → one side of **C19** (1nF)
+37. Other side of **C19** → **GND**
+38. The junction between R15 and C19 connects to **GPIO2** (ADC1_CH1)
 
-*Divider ratio: 10k / (200k + 10k) = 1/21. At 36V input, the ADC sees 36/21 = 1.71V. At 42V (max transient), the ADC sees 2.0V. Both safely below 3.3V. R13 + C18 are the same low-pass filter as the temp sensor.*
+*Divider ratio: 10k / (200k + 10k) = 1/21. At 36V input, the ADC sees 36/21 = 1.71V. At 42V (max transient), the ADC sees 2.0V. Both safely below 3.3V. R15 + C19 are the same low-pass filter as the temp sensor.*
 
 ### MCP4728 DAC (U4)
 
 The MCP4728 has 4 output channels. We use channel A for discharge current control and channel B for charger voltage control.
 
-39. **VDD (pin 1)** ← connect to **+3V3**. Place **C16** (1uF) and **C12** (0.1uF) between VDD and GND, close to the pin.
+39. **VDD (pin 1)** ← connect to **+3V3**. Place **C16** (10uF) and **C15** (0.1uF) between VDD and GND, close to the pin.
 40. **VSS (pin 4)** → connect to **GND**
-41. **SDA (pin 9)** ← connect to net **I2C_SDA** (the pullup R7 is already on this net)
-42. **SCL (pin 8)** ← connect to net **I2C_SCL** (the pullup R8 is already on this net)
+41. **SDA (pin 9)** ← connect to net **I2C_SDA** (the pullup R9 is already on this net)
+42. **SCL (pin 8)** ← connect to net **I2C_SCL** (the pullup R10 is already on this net)
 43. **LDAC (pin 5)** → connect to **GND**. This makes the DAC output update immediately when new data is written via I2C. (If you connect to +3V3, outputs only update on a LDAC pulse — we don't want that.)
 44. **RDY (pin 7)** → leave unconnected (NC). This is a ready/busy indicator we don't need.
 45. **VOUTA (pin 6)** → label this net **DAC_A**. This goes to Sheet 4 where it sets the discharge current through the op-amp.
@@ -314,7 +315,7 @@ The SD card communicates via SPI. It shares the SPI bus with the TFT display but
 50. **CMD / MOSI** → connect to net **SPI_MOSI**
 51. **CLK** → connect to net **SPI_SCLK**
 52. **CD / DAT3 / CS** → connect to net **SD_CS** (GPIO15)
-53. **VDD** → connect to **+3V3**. Place **C14** (0.1uF) between VDD and GND, close to the slot.
+53. **VDD** → connect to **+3V3**. Place **C17** (0.1uF) between VDD and GND, close to the slot.
 54. **VSS** → connect to **GND**
 
 *The SD card slot stays on the main PCB. To mount it on the front panel, use a micro-SD FPC extender cable — it plugs into J2 on one end, and the SD card slot on the other end mounts in the front panel.*
@@ -332,9 +333,9 @@ The SD card communicates via SPI. It shares the SPI bus with the TFT display but
     │
     U5: TPS54360 (charger buck converter)
     │
-    │   FB pin ← R_FB_TOP to output
-    │           ← R_FB_BOT to GND
-    │           ← R_INJ ← DAC_B (from Sheet 2, MCP4728 channel B)
+    │   FB pin ← R17 to output
+    │           ← R18 to GND
+    │           ← R19 ← DAC_B (from Sheet 2, MCP4728 channel B)
     │                      ESP32 adjusts DAC_B to control output voltage
     │
     SW pin → L2 (inductor) → CHARGER_OUT
@@ -347,7 +348,7 @@ The SD card communicates via SPI. It shares the SPI bus with the TFT display but
                               Gate ← controlled by Q6 (BSS138) via CHARGE_PATH_EN (GPIO10)
                                      DZ1 (12V zener) clamps Vgs
                               │
-                              Default: OFF (P-FET gate pulled to source by R16)
+                              Default: OFF (P-FET gate pulled to source by R20)
                               When CHARGE_PATH_EN = HIGH: Q6 pulls gate to GND → P-FET ON
 ```
 
@@ -366,7 +367,7 @@ The SD card communicates via SPI. It shares the SPI bus with the TFT display but
 |-----|-----------|------|-------|
 | **U5** | TPS54360DDAR | **C44377** | Same IC as U1 on Sheet 1. |
 | **D2** | B560C-13-F | **C85100** | 60V/5A catch diode. **Must be 60V rated!** |
-| L2 | Inductor | **per datasheet** | Larger than L1 due to wider output range and 2A load. Calculate per Section 9.2.4. |
+| L2 | **47uH** inductor, ≥3A sat | **you select** | 47uH calculated per Section 9.2.4 for 36V→3-30V at 300kHz. Shielded, 12mm+ package. |
 | **Q5** | SI2319CDS-T1-GE3 | **C146287** | **40V P-channel MOSFET.** Charge path switch. NOT AO3401 (30V)! |
 | Q6 | BSS138 | **C52895** | N-FET for level shifting the CHARGE_PATH_EN signal to drive the P-FET gate. |
 | **DZ1** | BZT52C12S | **C14643** | 12V zener diode, SOD-323. Clamps Q5 Vgs to max -12V. **Critical for protecting Q5!** |
@@ -375,16 +376,18 @@ The SD card communicates via SPI. It shares the SPI bus with the TFT display but
 
 | Ref | Value | LCSC | Notes |
 |-----|-------|------|-------|
-| R_RT2 | ~324kΩ 1% | **you select** | Sets ~300kHz switching frequency. From RT/CLK to GND. |
-| R_FB_TOP | 100kΩ | **C25803** | FB divider top: from CHARGER_OUT to FB pin. |
-| R_FB_BOT | 3.3kΩ | **C22978** | FB divider bottom: from FB pin to GND. Default output ~25V without DAC. |
-| R_INJ | 47kΩ | **C25819** | DAC injection: from DAC_B (Sheet 2) to FB pin. This is how the ESP32 controls the output voltage. |
-| R16 | 10kΩ | **C25804** | P-FET gate pullup: from CHARGER_OUT to Q5 gate. Keeps P-FET OFF by default. |
-| R17 | 10kΩ | **C25804** | Q6 gate series resistor. From CHARGE_PATH_EN to Q6 gate. |
-| C_IN | Input caps ×2 | **per datasheet** | Place close to U5 VIN pin. Same approach as U1. |
-| C_OUT | Output caps | **you select** | **Must be ≥50V rated** (output goes up to 30V). Per datasheet Section 9.2.5. |
-| C_BOOT | 0.1uF | **C14663** | Bootstrap cap: BOOT to SW. |
-| R_COMP2, C_COMP2, C_HF2 | Compensation | **per datasheet** | Section 9.2.7. Values differ from U1 due to different operating point. |
+| R16 | ~324kΩ 1% | **you select** | Sets ~300kHz switching frequency. From RT/CLK to GND. |
+| R17 | 100kΩ | **C25803** | FB divider top: from CHARGER_OUT to FB_CHG. |
+| R18 | 3.3kΩ | **C22978** | FB divider bottom: from FB_CHG to GND. Default output ~25V without DAC. |
+| R19 | 47kΩ | **C25819** | DAC injection: from DAC_B (Sheet 2) to FB_CHG. This is how the ESP32 controls the output voltage. |
+| R20 | 10kΩ | **C25804** | P-FET gate pullup: from CHARGER_OUT to Q5 gate. Keeps P-FET OFF by default. |
+| R21 | 10kΩ | **C25804** | Q6 gate series resistor. From CHARGE_PATH_EN to Q6 gate. |
+| C20 | 0.1uF | **C14663** | Bootstrap cap: BOOT to SW. |
+| C21, C22 | Input caps ×2 | **per datasheet** | Place close to U5 VIN pin. Same approach as U1. |
+| C23, C24 | 22uF 50V X7R 1210 ×2 | **you select** | Output caps. ≥50V rated for 30V output. |
+| R22 | 18kΩ | **you select** | Compensation resistor. From COMP pin, in series with C25. |
+| C25 | 2.2nF | **you select** | Compensation cap. In series with R22 to GND. |
+| C26 | 47pF | **you select** | HF pole cap. From COMP to FB_CHG. |
 
 ## Wiring — Step by Step
 
@@ -392,21 +395,21 @@ The SD card communicates via SPI. It shares the SPI bus with the TFT display but
 
 The wiring is the same pattern as U1 on Sheet 1, with one key difference: the FB pin has a third connection (DAC injection).
 
-1. **VIN (pin 2)** ← connect to **+36V**. Place two input caps between VIN and GND, as close as possible.
-2. **BOOT (pin 1)** → C_BOOT (0.1uF) → **SW (pin 8)**
+1. **VIN (pin 2)** ← connect to **+36V**. Place **C21**, **C22** (input caps) between VIN and GND, as close as possible.
+2. **BOOT (pin 1)** → **C20** (0.1uF) → **SW (pin 8)**
 3. **SW (pin 8)** → through **L2** (inductor) → net **CHARGER_OUT**
 4. **SW (pin 8)** → also to **D2** (B560C) cathode. D2 anode → **GND**. Place D2 close to SW.
 5. **GND (pin 7, exposed pad pin 9)** → **GND**. Solid thermal connection.
 6. **EN (pin 3)** → UVLO divider (same approach as U1). Or connect directly to +36V for always-on (simpler, converter starts as soon as Mean Well provides 36V).
-7. **RT/CLK (pin 4)** → R_RT2 (~324kΩ) → **GND**. Sets ~300kHz switching frequency.
-8. **COMP (pin 6)** → compensation network (R_COMP2, C_COMP2, C_HF2) → **GND**. Per datasheet.
-9. **FB (pin 5)** → this pin has **THREE connections**:
-   - **R_FB_TOP** (100kΩ) connecting from **CHARGER_OUT** to the FB pin
-   - **R_FB_BOT** (3.3kΩ) connecting from the FB pin to **GND**
-   - **R_INJ** (47kΩ) connecting from net **DAC_B** (from Sheet 2) to the FB pin
-10. Place **output capacitors** (C_OUT) between CHARGER_OUT and GND.
+7. **RT/CLK (pin 4)** → **R16** (~324kΩ) → **GND**. Sets ~300kHz switching frequency.
+8. **COMP (pin 6)** → compensation network: **R22** (18kΩ) in series with **C25** (2.2nF) to **GND**. **C26** (47pF) from COMP to FB_CHG.
+9. **FB (pin 5)** → label this node **FB_CHG**. This pin has **THREE connections**:
+   - **R17** (100kΩ) connecting from **CHARGER_OUT** to FB_CHG
+   - **R18** (3.3kΩ) connecting from FB_CHG to **GND**
+   - **R19** (47kΩ) connecting from net **DAC_B** (from Sheet 2) to FB_CHG
+10. Place **output capacitors** (**C23**, **C24** — 22uF 50V X7R each) between CHARGER_OUT and GND.
 
-*How DAC voltage control works: The FB pin wants to see 0.8V. The divider R_FB_TOP/R_FB_BOT sets a default output of ~25V. When the ESP32 writes a voltage to DAC_B, current flows through R_INJ into the FB node, shifting the operating point. The firmware doesn't need to calculate exact values — it reads the actual output voltage from the INA228 and adjusts DAC_B in a closed loop until the desired voltage is reached.*
+*How DAC voltage control works: The FB_CHG pin wants to see 0.8V. The divider R17/R18 sets a default output of ~25V. When the ESP32 writes a voltage to DAC_B, current flows through R19 into the FB node, shifting the operating point. The firmware doesn't need to calculate exact values — it reads the actual output voltage from the INA228 and adjusts DAC_B in a closed loop until the desired voltage is reached.*
 
 ### P-FET Charge Path Switch (Q5 + Q6 + DZ1)
 
@@ -414,13 +417,13 @@ This circuit isolates the charger output from the battery path. The P-FET defaul
 
 11. **Q5 (SI2319CDS) Source pin** ← connect to **CHARGER_OUT** (the TPS54360 output)
 12. **Q5 Drain pin** → connect to net **POST_SHUNT**. This net goes to Sheet 4, where it connects to the INA228 shunt and the MOSFET load.
-13. **R16** (10kΩ): connect from **CHARGER_OUT** to **Q5 Gate**. This pulls the gate to the same voltage as the source, so Vgs = 0 and the P-FET is OFF by default.
+13. **R20** (10kΩ): connect from **CHARGER_OUT** to **Q5 Gate**. This pulls the gate to the same voltage as the source, so Vgs = 0 and the P-FET is OFF by default.
 14. **DZ1** (12V zener): connect cathode to **Q5 Source** (= CHARGER_OUT), anode to **Q5 Gate**. This clamps the gate-source voltage to a maximum of -12V, protecting Q5 when the gate is pulled low. Without this zener, Vgs could exceed the MOSFET's max rating at high charger output voltages.
 15. **Q6** (BSS138 N-channel MOSFET):
-    - **Gate** ← connect through **R17** (10kΩ) to net **CHARGE_PATH_EN** (GPIO10 from Sheet 2)
+    - **Gate** ← connect through **R21** (10kΩ) to net **CHARGE_PATH_EN** (GPIO10 from Sheet 2)
     - **Drain** → connect to **Q5 Gate**
     - **Source** → connect to **GND**
-16. When CHARGE_PATH_EN is LOW: Q6 is off, R16 pulls Q5 gate to source, Vgs = 0, **Q5 is OFF** (charger output isolated from battery).
+16. When CHARGE_PATH_EN is LOW: Q6 is off, R20 pulls Q5 gate to source, Vgs = 0, **Q5 is OFF** (charger output isolated from battery).
 17. When CHARGE_PATH_EN is HIGH: Q6 turns on, pulls Q5 gate toward GND. Vgs becomes negative (clamped to -12V by DZ1). **Q5 turns ON**, connecting charger output to POST_SHUNT.
 
 ---
@@ -450,7 +453,7 @@ BATT+ (banana jack, from Sheet 5 via XT30)
     │
     ├── MCP6002 op-amp IN- ← senses POST_SHUNT voltage (= I × 0.1Ω)
     │   MCP6002 IN+ ← DAC_A (discharge current setpoint from Sheet 2)
-    │   MCP6002 OUT → through R18 (100Ω) → all 4 MOSFET gates
+    │   MCP6002 OUT → through R35/R36/R37/R38 (10Ω each) → individual MOSFET gates
     │
     ├── Q1 drain ── Q1 source ── R_DEG1 (0.05Ω) ── GND
     ├── Q2 drain ── Q2 source ── R_DEG2 (0.05Ω) ── GND
@@ -476,21 +479,21 @@ BATT- (banana jack) ────────────────────
 | **U6** | INA228AIDGSR | **C2887910** | 20-bit bidirectional current/voltage/power monitor. VSSOP-10. I2C address 0x40. |
 | **R_SHUNT** | 0.1Ω 1% 2W, 2512 | **C346817** | Current sense shunt. **Kelvin connection is critical for accuracy!** |
 | **U7** | MCP6002T-I/SN | **C7377** | Dual rail-to-rail op-amp. **SOIC-8 package.** |
-| Q1-Q4 | IRFP150N ×4 | — external | TO-247 through-hole. Hand-solder after SMT assembly. Individual clip-on heatsinks. |
+| Q1-Q4 | IRFP250N ×4 | **C20624228** | TO-247, 200V/30A, 214W. Through-hole, hand-solder after SMT. Individual clip-on heatsinks. Linear mode — individual gate resistors required! |
 | R_DEG ×4 | 0.05Ω 1% 3W, 2512 | **C2903475** | Source degeneration resistors. One per MOSFET. Ensures equal current sharing. |
 
 ### Passives
 
 | Ref | Value | LCSC | Purpose |
 |-----|-------|------|---------|
-| R18 | 100Ω 0603 | **C22775** | Op-amp output to MOSFET gates. Limits gate current and dampens ringing. |
-| R19 | 100Ω 0603 | **C22775** | DAC_A to op-amp IN+. Protects the DAC output and filters noise. |
-| R20 | 10kΩ 0603 | **C25804** | **SAFETY: Gate pulldown to GND.** Ensures all MOSFETs are OFF when the op-amp is unpowered or the ESP32 is resetting. Without this resistor, the gates float and MOSFETs may turn on uncontrolled. |
-| C24 | 0.1uF 0603 | **C14663** | INA228 power supply bypass. Place between VS and GND, close to INA228. |
-| C25 | 0.1uF 0603 | **C14663** | MCP6002 power supply bypass. Place between VDD and GND, close to MCP6002. |
-| C26 | 1nF 0603 | **C1588** | INA228 IN+ input filter. From IN+ pin to GND. |
-| C27 | 1nF 0603 | **C1588** | INA228 IN- input filter. From IN- pin to GND. |
-| C28 | 10nF 0603 | **C1624** | **Op-amp compensation capacitor. CRITICAL for loop stability.** Connects from op-amp OUT to IN-. Without this, the feedback loop will oscillate and MOSFETs will buzz or overheat. |
+| R35, R36, R37, R38 | 10Ω 0603 ×4 | **C22859** | Individual gate resistors, one per MOSFET. Prevents parasitic oscillation between paralleled linear-mode FETs. |
+| R24 | 100Ω 0603 | **C22775** | DAC_A to op-amp IN+. Protects the DAC output and filters noise. |
+| R25 | 10kΩ 0603 | **C25804** | **SAFETY: Gate pulldown to GND.** Ensures all MOSFETs are OFF when the op-amp is unpowered or the ESP32 is resetting. Without this resistor, the gates float and MOSFETs may turn on uncontrolled. |
+| C27 | 0.1uF 0603 | **C14663** | INA228 power supply bypass. Place between VS and GND, close to INA228. |
+| C28 | 0.1uF 0603 | **C14663** | MCP6002 power supply bypass. Place between VDD and GND, close to MCP6002. |
+| C29 | 1nF 0603 | **C1588** | INA228 IN+ input filter. From IN+ pin to GND. |
+| C30 | 1nF 0603 | **C1588** | INA228 IN- input filter. From IN- pin to GND. |
+| C31 | 10nF 0603 | **C1624** | **Op-amp compensation capacitor. CRITICAL for loop stability.** Connects from op-amp OUT to IN-. Without this, the feedback loop will oscillate and MOSFETs will buzz or overheat. |
 | D4 | 1N5819 | **C2474** | Flyback/freewheeling diode across the MOSFET load. Cathode to POST_SHUNT, anode to GND. |
 
 ## Wiring — Step by Step
@@ -517,7 +520,7 @@ The shunt resistor R_SHUNT has **4 connections** — 2 for current and 2 for vol
 - **2 THIN traces**: sense the voltage drop across the shunt. These connect directly at the resistor pads (not on the current traces!) to the INA228 IN+ and IN- pins.
 - **The sense traces must NOT share copper with the current traces.** If they do, resistive voltage drops in the trace will add errors to the measurement.
 
-8. **VS (pin 1)** ← connect to **+3V3**. Place **C24** (0.1uF) between VS and GND, close to this pin.
+8. **VS (pin 1)** ← connect to **+3V3**. Place **C27** (0.1uF) between VS and GND, close to this pin.
 9. **GND (pin 2)** → connect to **GND**
 10. **VBUS (pin 3)** ← connect to **BATT_FUSED**. This pin measures the battery's absolute voltage (not the shunt voltage). The INA228 uses this to calculate power.
 11. **IN- (pin 4)** ← connect via a **thin Kelvin sense trace** directly from R_SHUNT **pin 2 pad** (the POST_SHUNT side). Do NOT connect this to the POST_SHUNT net's main copper — connect it at the resistor pad itself.
@@ -527,34 +530,34 @@ The shunt resistor R_SHUNT has **4 connections** — 2 for current and 2 for vol
 15. **ALERT (pin 8)** → leave unconnected (NC). Optionally route to a spare ESP32 GPIO for hardware OVP/OCP interrupt in a future firmware version.
 16. **A0 (pin 9)** → connect to **GND** (sets bit 0 of I2C address)
 17. **A1 (pin 10)** → connect to **GND** (sets bit 1 of I2C address). With A0=GND and A1=GND, the I2C address is **0x40**.
-18. Place **C26** (1nF) from **IN+** to **GND** (input filter).
-19. Place **C27** (1nF) from **IN-** to **GND** (input filter).
+18. Place **C29** (1nF) from **IN+** to **GND** (input filter).
+19. Place **C30** (1nF) from **IN-** to **GND** (input filter).
 
 ### MCP6002 Op-Amp (U7) — Constant Current Discharge Control
 
 The MCP6002 is a dual op-amp. We use op-amp A for the current control loop. Op-amp B is unused and must be wired as a unity follower to prevent oscillation.
 
-20. **VDD (pin 8)** ← connect to **+5V** (from Sheet 1). Place **C25** (0.1uF) between VDD and GND, close to this pin. The op-amp runs from 5V so it can drive the MOSFET gates above the ~2V threshold.
+20. **VDD (pin 8)** ← connect to **+5V** (from Sheet 1). Place **C28** (0.1uF) between VDD and GND, close to this pin. The op-amp runs from 5V so it can drive the MOSFET gates above the ~2V threshold.
 21. **VSS (pin 4)** → connect to **GND**
 
 **Op-amp A (pins 1, 2, 3) — Active: discharge current control loop:**
 
-22. **IN+ (pin 3)** ← connect through **R19** (100Ω) to net **DAC_A** (from MCP4728 channel A on Sheet 2). The DAC output voltage sets the desired discharge current: I = V_DAC / 0.1Ω. For example, DAC outputs 0.1V → 1A discharge current.
+22. **IN+ (pin 3)** ← connect through **R24** (100Ω) to net **DAC_A** (from MCP4728 channel A on Sheet 2). The DAC output voltage sets the desired discharge current: I = V_DAC / 0.1Ω. For example, DAC outputs 0.1V → 1A discharge current.
 23. **IN- (pin 2)** ← connect to net **POST_SHUNT**. This is the voltage at the low side of the shunt, which equals I_load × 0.1Ω. The op-amp compares this to the DAC setpoint.
-24. **OUT (pin 1)** → connect through **R18** (100Ω) to the **MOSFET gate bus** (a net connecting all 4 MOSFET gates together). R18 limits gate drive current and dampens oscillation.
-25. **C28** (10nF): connect from **OUT (pin 1)** to **IN- (pin 2)**. This is the **compensation capacitor** — it stabilizes the feedback loop. **If you omit this capacitor, the loop will oscillate and the MOSFETs will buzz audibly and may overheat.**
+24. **OUT (pin 1)** → connect to the op-amp output net. From this net, four individual gate resistors fan out: **R35** (10Ω) → Q1 gate, **R36** (10Ω) → Q2 gate, **R37** (10Ω) → Q3 gate, **R38** (10Ω) → Q4 gate. Individual resistors prevent parasitic oscillation between paralleled linear-mode MOSFETs.
+25. **C31** (10nF): connect from **OUT (pin 1)** to **IN- (pin 2)**. This is the **compensation capacitor** — it stabilizes the feedback loop. **If you omit this capacitor, the loop will oscillate and the MOSFETs will buzz audibly and may overheat.**
 
 **Op-amp B (pins 5, 6, 7) — Unused: must be wired as unity follower:**
 
 26. **IN+ (pin 5)** → connect to **GND**
 27. **IN- (pin 6)** → connect directly to **OUT (pin 7)**. This wires op-amp B as a unity gain buffer with no signal, preventing it from oscillating and injecting noise into the power supply.
 
-### 4× IRFP150N MOSFETs (Q1-Q4)
+### 4× IRFP250N MOSFETs (Q1-Q4)
 
-These are through-hole TO-247 packages. They will be hand-soldered after JLCPCB does the SMT assembly.
+These are through-hole TO-247 packages. They will be hand-soldered after JLCPCB does the SMT assembly. Operating in **linear mode** (not switching) — individual gate resistors are critical.
 
-28. **All 4 gates** → connect together to a single net (gate bus), which connects through R18 (100Ω) to the op-amp output (pin 1).
-29. **R20** (10kΩ): connect from the **gate bus** to **GND**. This is the safety pulldown — it ensures all gates are at 0V (MOSFETs OFF) when the circuit is unpowered. **Do not omit this resistor.**
+28. **Each gate** gets its own 10Ω resistor from the op-amp output: R35 → Q1 gate, R36 → Q2 gate, R37 → Q3 gate, R38 → Q4 gate.
+29. **R25** (10kΩ): connect from the **gate bus** to **GND**. This is the safety pulldown — it ensures all gates are at 0V (MOSFETs OFF) when the circuit is unpowered. **Do not omit this resistor.**
 30. **All 4 drains** → connect together to net **POST_SHUNT**. Use **wide traces** — this carries up to 2A total.
 31. **Q1 source** → connect to **R_DEG1** (0.05Ω). Other end of R_DEG1 → **GND**.
 32. **Q2 source** → connect to **R_DEG2** (0.05Ω). Other end of R_DEG2 → **GND**.
@@ -627,18 +630,18 @@ These are through-hole TO-247 packages. They will be hand-soldered after JLCPCB 
 
 | Ref | Value | LCSC | Qty | Purpose |
 |-----|-------|------|-----|---------|
-| R21, R22 | 5.1kΩ 0603 | **C23186** | 2 | USB-C CC1/CC2 pulldowns (identify as USB 2.0 device) |
-| R23 | 1MΩ 0603 | **C22935** | 1 | USB shield to GND (ESD drain path) |
-| R24 | 1kΩ 0603 | **C22548** | 1 | Fan BSS138 gate resistor |
-| R24b | 1kΩ 0603 | **C22548** | 1 | Status LED current limit resistor |
-| R25 | 10kΩ 0603 | **C25804** | 1 | Encoder channel A pullup to +3V3 |
-| R26 | 10kΩ 0603 | **C25804** | 1 | Encoder channel B pullup to +3V3 |
-| R27 | 10kΩ 0603 | **C25804** | 1 | Encoder push button pullup to +3V3 |
-| R28 | 10kΩ 0603 | **C25804** | 1 | Emergency stop pullup to +3V3 |
-| C29 | 0.1uF 0603 | **C14663** | 1 | Encoder A debounce |
-| C30 | 0.1uF 0603 | **C14663** | 1 | Encoder B debounce |
-| C31 | 0.1uF 0603 | **C14663** | 1 | Encoder push debounce |
-| C32 | 0.1uF 0603 | **C14663** | 1 | E-stop debounce |
+| R26, R27 | 5.1kΩ 0603 | **C23186** | 2 | USB-C CC1/CC2 pulldowns (identify as USB 2.0 device) |
+| R28 | 1MΩ 0603 | **C22935** | 1 | USB shield to GND (ESD drain path) |
+| R29 | 1kΩ 0603 | **C22548** | 1 | Fan BSS138 gate resistor |
+| R30 | 1kΩ 0603 | **C22548** | 1 | Status LED current limit resistor |
+| R31 | 10kΩ 0603 | **C25804** | 1 | Encoder channel A pullup to +3V3 |
+| R32 | 10kΩ 0603 | **C25804** | 1 | Encoder channel B pullup to +3V3 |
+| R33 | 10kΩ 0603 | **C25804** | 1 | Encoder push button pullup to +3V3 |
+| R34 | 10kΩ 0603 | **C25804** | 1 | Emergency stop pullup to +3V3 |
+| C32 | 0.1uF 0603 | **C14663** | 1 | Encoder A debounce |
+| C33 | 0.1uF 0603 | **C14663** | 1 | Encoder B debounce |
+| C34 | 0.1uF 0603 | **C14663** | 1 | Encoder push debounce |
+| C35 | 0.1uF 0603 | **C14663** | 1 | E-stop debounce |
 
 ## Panel-Mount Components (not on PCB — wired via cables)
 
@@ -678,12 +681,12 @@ The ILI9341 module connects via an 8-wire cable with JST-XH connectors. Match th
 The USB-C connector provides firmware flashing and debug. It sits on the PCB edge, accessible from the back panel.
 
 4. **VBUS (pins A4, B4 / pins 2, 11)** → net **+5V_USB**. This can optionally be used as an alternate 5V source (e.g., when the Mean Well is not connected). For now, leave it unconnected or add a Schottky diode to the +5V rail if you want USB power backup.
-5. **CC1 pin** → **R21** (5.1kΩ) → **GND**. This pulldown identifies the device as a USB 2.0 device to the host.
-6. **CC2 pin** → **R22** (5.1kΩ) → **GND**. Same as CC1.
+5. **CC1 pin** → **R26** (5.1kΩ) → **GND**. This pulldown identifies the device as a USB 2.0 device to the host.
+6. **CC2 pin** → **R27** (5.1kΩ) → **GND**. Same as CC1.
 7. **D+ (pins A6, B6)** → wire together → net **USB_DP** (GPIO20 on Sheet 2)
 8. **D- (pins A7, B7)** → wire together → net **USB_DN** (GPIO19 on Sheet 2)
 9. **GND pins (A1, B1, A12, B12)** → all to **GND**
-10. **Shield/housing** → **R23** (1MΩ) → **GND**. The high-value resistor provides an ESD drain path without creating a ground loop.
+10. **Shield/housing** → **R28** (1MΩ) → **GND**. The high-value resistor provides an ESD drain path without creating a ground loop.
 
 ### Rotary Encoder Header (J5) — 5 pins
 
@@ -691,9 +694,9 @@ The rotary encoder replaces traditional up/down/select buttons. Turn the knob to
 
 | J5 Pin | Signal | Net | GPIO | Components on PCB |
 |--------|--------|-----|------|-------------------|
-| 1 | Encoder A | ENC_A | GPIO3 | R25 (10kΩ) pullup to +3V3 + C29 (0.1uF) to GND |
-| 2 | Encoder B | ENC_B | GPIO4 | R26 (10kΩ) pullup to +3V3 + C30 (0.1uF) to GND |
-| 3 | Push button | ENC_PUSH | GPIO5 | R27 (10kΩ) pullup to +3V3 + C31 (0.1uF) to GND |
+| 1 | Encoder A | ENC_A | GPIO3 | R31 (10kΩ) pullup to +3V3 + C32 (0.1uF) to GND |
+| 2 | Encoder B | ENC_B | GPIO4 | R32 (10kΩ) pullup to +3V3 + C33 (0.1uF) to GND |
+| 3 | Push button | ENC_PUSH | GPIO5 | R33 (10kΩ) pullup to +3V3 + C34 (0.1uF) to GND |
 | 4 | +3V3 | +3V3 | — | Power for encoder (some encoders need a common pin voltage) |
 | 5 | GND | GND | — | Common ground |
 
@@ -711,8 +714,8 @@ A big red button on the front panel. When pressed, firmware immediately shuts do
 
 15. **J8 pin 1** → net **ESTOP**
 16. **J8 pin 2** → **GND**
-17. Connect **R28** (10kΩ) from **ESTOP** to **+3V3** (pullup)
-18. Connect **C32** (0.1uF) from **ESTOP** to **GND** (debounce)
+17. Connect **R34** (10kΩ) from **ESTOP** to **+3V3** (pullup)
+18. Connect **C35** (0.1uF) from **ESTOP** to **GND** (debounce)
 19. Net **ESTOP** connects to **GPIO6** on Sheet 2.
 
 *Use a normally-closed (NC) push button. When not pressed, the button shorts ESTOP to GND → GPIO6 reads LOW (safe). When pressed, the circuit opens → R28 pulls ESTOP HIGH → GPIO6 reads HIGH → firmware triggers emergency shutdown. This is fail-safe: if the wire breaks, ESTOP goes HIGH (shutdown).*
@@ -730,7 +733,7 @@ The XT30 connector provides a keyed, gold-plated, high-current connection for th
 
 The fan is a 40mm 5V DC fan mounted in the back panel. The BSS138 N-FET provides PWM speed control.
 
-22. **Q7 (BSS138) Gate** ← connect through **R24** (1kΩ) to net **FAN_PWM** (GPIO7 from Sheet 2). The 1kΩ resistor limits gate current.
+22. **Q7 (BSS138) Gate** ← connect through **R29** (1kΩ) to net **FAN_PWM** (GPIO7 from Sheet 2). The 1kΩ resistor limits gate current.
 23. **Q7 Source** → connect to **GND**
 24. **Q7 Drain** → connect to **J7 pin 2** (fan negative/PWM wire)
 25. **J7 pin 1** ← connect to **+5V** (fan power — 5V fans draw up to 200mA)
@@ -741,7 +744,7 @@ The fan is a 40mm 5V DC fan mounted in the back panel. The BSS138 N-FET provides
 
 ### Status LED
 
-28. **LED1 anode** ← connect through **R24b** (1kΩ) to net **LED_STATUS** (GPIO16 from Sheet 2). The 1kΩ resistor limits LED current to ~3mA at 3.3V, or ~2mA if driven from a GPIO (plenty visible for a green LED).
+28. **LED1 anode** ← connect through **R30** (1kΩ) to net **LED_STATUS** (GPIO16 from Sheet 2). The 1kΩ resistor limits LED current to ~3mA at 3.3V, or ~2mA if driven from a GPIO (plenty visible for a green LED).
 29. **LED1 cathode** → connect to **GND**
 
 ---
@@ -787,18 +790,18 @@ The fan is a 40mm 5V DC fan mounted in the back panel. The BSS138 N-FET provides
 | **I2C_SCL** | Sheet 2 (GPIO9) → Sheet 4 (INA228 SCL) | I2C clock. Pullup on Sheet 2. |
 | **SPI_MOSI** | Sheet 2 (GPIO35) → Sheet 5 (J3 TFT), Sheet 2 (J2 SD) | SPI data out |
 | **SPI_SCLK** | Sheet 2 (GPIO36) → Sheet 5 (J3 TFT), Sheet 2 (J2 SD) | SPI clock |
-| **SPI_MISO** | Sheet 2 (GPIO37) ← Sheet 5 (J3 TFT), Sheet 2 (J2 SD) | SPI data in |
-| **DAC_A** | Sheet 2 (MCP4728 VOUTA) → Sheet 4 (op-amp IN+ via R19) | Discharge current setpoint |
-| **DAC_B** | Sheet 2 (MCP4728 VOUTB) → Sheet 3 (TPS54360 FB via R_INJ) | Charger voltage control |
+| **SPI_MISO** | Sheet 2 (GPIO37) ← Sheet 2 (J2 SD) | SPI data in (SD card only, TFT is write-only) |
+| **DAC_A** | Sheet 2 (MCP4728 VOUTA) → Sheet 4 (op-amp IN+ via R24) | Discharge current setpoint |
+| **DAC_B** | Sheet 2 (MCP4728 VOUTB) → Sheet 3 (TPS54360 FB_CHG via R19) | Charger voltage control |
 | **POST_SHUNT** | Sheet 4 (R_SHUNT low side) ↔ Sheet 3 (Q5 drain) | Junction: MOSFET drains + charger output |
-| **CHARGE_PATH_EN** | Sheet 2 (GPIO10) → Sheet 3 (Q6 gate via R17) | Charger P-FET enable |
+| **CHARGE_PATH_EN** | Sheet 2 (GPIO10) → Sheet 3 (Q6 gate via R21) | Charger P-FET enable |
 | **BATT+** | Sheet 5 (J6 pin 1) → Sheet 4 (D3 anode) | Battery positive from banana jacks |
 | **ENC_A** | Sheet 5 (J5 pin 1) → Sheet 2 (GPIO3) | Rotary encoder channel A |
 | **ENC_B** | Sheet 5 (J5 pin 2) → Sheet 2 (GPIO4) | Rotary encoder channel B |
 | **ENC_PUSH** | Sheet 5 (J5 pin 3) → Sheet 2 (GPIO5) | Encoder push button |
 | **ESTOP** | Sheet 5 (J8 pin 1) → Sheet 2 (GPIO6) | Emergency stop |
-| **FAN_PWM** | Sheet 2 (GPIO7) → Sheet 5 (Q7 gate via R24) | Fan speed PWM |
-| **LED_STATUS** | Sheet 2 (GPIO16) → Sheet 5 (LED1 via R24b) | Status indicator |
+| **FAN_PWM** | Sheet 2 (GPIO7) → Sheet 5 (Q7 gate via R29) | Fan speed PWM |
+| **LED_STATUS** | Sheet 2 (GPIO16) → Sheet 5 (LED1 via R30) | Status indicator |
 | **TFT_CS** | Sheet 2 (GPIO11) → Sheet 5 (J3 pin 3) | Display chip select |
 | **TFT_DC** | Sheet 2 (GPIO12) → Sheet 5 (J3 pin 5) | Display data/command |
 | **TFT_RST** | Sheet 2 (GPIO13) → Sheet 5 (J3 pin 4) | Display reset |
